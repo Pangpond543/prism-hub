@@ -1,0 +1,77 @@
+{
+  "_about": "Prism Hub app list — ONE entry per app. Add a new Prism app by adding an entry here (and its logo in tools/brand/logos.js). Read at start from next to prism-hub.exe; the copy embedded in the exe is the fallback. Fields: docs/features.md → 'apps.json'.",
+  "guideBase": "https://pangpond543.github.io/prism/",
+  "apps": [
+    {
+      "key": "size", "name": "Prism Size", "repo": "Pangpond543/prism-size",
+      "th": "ดูว่าอะไรกินพื้นที่ดิสก์ แล้วจัดไฟล์ด้วยการลากวาง", "en": "See what takes up disk space and tidy files by dragging them",
+      "exe": "Prism Size.exe", "dev": "prism-size/dist/win-unpacked/Prism Size.exe",
+      "electron": "Prism Size", "portable": "exe", "guide": "size.html",
+      "kw": "พื้นที่ ดิสก์ ไดรฟ์ ไฟล์ ลบ สแกน เต็ม disk space storage drive scan files clean"
+    },
+    {
+      "key": "cam", "name": "Prism Cam", "repo": "Pangpond543/prism-cam",
+      "th": "สตูดิโอกล้องแก้ว จัดกล้อง จอ รูป ข้อความ แล้วส่งออกเป็นกล้องเสมือน", "en": "Glass camera studio: arrange cameras, screens, images and text, output as a virtual camera",
+      "exe": "prism-cam.exe", "dev": "prism-cam/app/bin/prism-cam.exe",
+      "tauri": "com.prism.cam", "portable": "zip", "guide": "cam.html", "requires": ["prism_vcam.dll"], "needs": ["webview2"],
+      "kw": "กล้อง เว็บแคม ไลฟ์ สตรีม ดิสคอร์ด ซูม camera webcam virtual stream discord zoom obs"
+    },
+    {
+      "key": "player", "name": "Prism Player", "repo": "",
+      "th": "เล่นวิดีโอและเพลง ลื่น เบา ทุกไฟล์", "en": "Light, smooth player for any video or music file",
+      "exe": "prism-player.exe", "dev": "prism-media/app/prism-player.exe",
+      "data": ["%APPDATA%\\Prism Media"], "portable": "zip", "guide": "media.html", "requires": ["runtime/ffmpeg.exe"],
+      "actions": [{ "id": "open", "th": "เปิดวิดีโอ / เพลงด้วย Prism Player", "en": "Open a video / music file in Prism Player", "pick": "media" }],
+      "kw": "ดูหนัง วิดีโอ เพลง เล่น ซับ video movie music play subtitle mp4 mkv"
+    },
+    {
+      "key": "studio", "name": "Prism Studio", "repo": "",
+      "th": "ตัดต่อวิดีโอ ใส่ซับ ปรับภาพด้วย AI", "en": "Edit videos, add subtitles, enhance with AI",
+      "exe": "prism-studio.exe", "dev": "prism-media/app/prism-studio.exe",
+      "data": ["%APPDATA%\\Prism Media"], "portable": "zip", "guide": "media.html", "requires": ["runtime/ffmpeg.exe"],
+      "actions": [{ "id": "open", "th": "เปิดวิดีโอใน Prism Studio", "en": "Open a video in Prism Studio", "pick": "media" }],
+      "kw": "ตัดต่อ วิดีโอ ซับ แปลง edit video cut subtitle convert ai upscale"
+    },
+    {
+      "key": "rec", "name": "Prism Rec", "repo": "Pangpond543/prism-rec",
+      "th": "อัดหน้าจอเบาๆ ด้วยการ์ดจอ มีแถบลอยแก้ว และอัดย้อนหลัง", "en": "Light GPU screen recorder with a floating glass bar and replay buffer",
+      "exe": "prism-rec.exe", "dev": "prism-rec/app/bin/prism-rec.exe",
+      "tauri": "com.prism.rec", "portable": "zip", "guide": "rec.html", "requires": ["runtime"], "needs": ["webview2"],
+      "startup": { "name": "Prism Rec", "args": "--bar" },
+      "actions": [{ "id": "bar", "th": "อัดจอ — เปิดแถบลอยอย่างเดียว", "en": "Record the screen — floating bar only", "args": ["--bar"], "kw": "อัด อัดจอ record capture" }],
+      "kw": "อัด จอ หน้าจอ บันทึก คลิป เกม ย้อนหลัง record screen capture clip game replay"
+    },
+    {
+      "key": "voiceopen", "name": "Prism VoiceOpen", "repo": "Pangpond543/prism-voiceopen",
+      "th": "พูดสั่งเปิดโปรแกรม เว็บ และคำสั่ง ออฟไลน์ทั้งหมด", "en": "Say it to open apps, sites and commands — fully offline",
+      "exe": "prism-voiceopen.exe", "dev": "prism-voiceopen/app/bin/prism-voiceopen.exe",
+      "tauri": "com.prism.voiceopen", "portable": "zip", "guide": "voiceopen.html", "requires": ["runtime"], "models": ["runtime/models"], "needs": ["webview2", "vulkan"],
+      "startup": { "name": "Prism VoiceOpen", "args": "--tray" },
+      "actions": [{ "id": "tray", "th": "เริ่มสั่งงานด้วยเสียง (อยู่เบื้องหลัง)", "en": "Start voice control (in the background)", "args": ["--tray"], "kw": "พูด เสียง voice" }],
+      "kw": "เสียง พูด สั่ง ไมค์ voice speak command mic whisper"
+    },
+    {
+      "key": "code", "name": "Prism Code", "repo": "Pangpond543/prism-code",
+      "th": "เรียน Python โดยดูโค้ดทำงานทีละขั้น", "en": "Learn Python by watching it run, step by step",
+      "exe": "prism-code.exe", "dev": "prism-code/app/bin/prism-code.exe",
+      "tauri": "com.prism.code", "portable": "zip", "guide": "code.html", "needs": ["webview2"],
+      "actions": [{ "id": "open", "th": "เปิดไฟล์ .py / .ipynb ด้วย Prism Code", "en": "Open a .py / .ipynb file in Prism Code", "pick": "py" }],
+      "kw": "โค้ด ไพทอน เขียนโปรแกรม เรียน สอบ code python learn exam programming"
+    },
+    {
+      "key": "llearn", "name": "Prism LLearn", "repo": "Pangpond543/prism-llearn",
+      "th": "เรียนอังกฤษ / จีน จาก YouTube เว็บ และไฟล์วิดีโอ", "en": "Learn English / Chinese from YouTube, websites and video files",
+      "exe": "prism-llearn.exe", "dev": "prism-llearn/app/bin/prism-llearn.exe",
+      "tauri": "com.prism.llearn", "portable": "zip", "guide": "llearn.html", "requires": ["runtime"], "models": ["runtime/models"], "needs": ["webview2", "vulkan"],
+      "actions": [{ "id": "open", "th": "เรียนจากไฟล์วิดีโอด้วย Prism LLearn", "en": "Learn from a video file in Prism LLearn", "pick": "media" }],
+      "kw": "ภาษา อังกฤษ จีน แปล คำศัพท์ เรียน ยูทูป language english chinese translate vocabulary youtube learn"
+    },
+    {
+      "key": "shot", "name": "Prism Shot", "repo": "",
+      "th": "แคปหน้าจอ อ่านตัวหนังสือในภาพ แล้วแปลเป็นไทย", "en": "Capture the screen, read the text in it and translate it",
+      "exe": "prism-shot.exe", "dev": "prism-shot/app/bin/prism-shot.exe",
+      "tauri": "com.prism.shot", "portable": "zip", "guide": "shot.html", "needs": ["webview2"],
+      "kw": "แคป จับภาพ หน้าจอ รูป อ่าน ตัวหนังสือ แปล ภาพ screenshot capture screen ocr translate snip"
+    }
+  ]
+}

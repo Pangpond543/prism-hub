@@ -1,0 +1,7 @@
+{
+  "name": "prism-hub",
+  "productName": "Prism Hub",
+  "version": "1.0.0",
+  "description": "Prism Hub — one home for every Prism app: open them, see what's new, update, install, repair, check the PC, back up settings and see how you use them. Works offline; goes online only to ask GitHub for new versions.",
+  "license": "MIT"
+}

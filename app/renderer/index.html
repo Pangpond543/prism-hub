@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>Prism Hub</title>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/hub.css">
+</head>
+<body>
+<canvas id="bg"></canvas>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="refract" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.006 0.011" numOctaves="2" seed="11" result="noise"/>
+      <feGaussianBlur in="SourceGraphic" stdDeviation="7" result="blur"/>
+      <feDisplacementMap in="blur" in2="noise" scale="70" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+</svg>
+
+<div id="app">
+  <!-- ───────────── title bar (Prism suite shell) ───────────── -->
+  <header id="titlebar" class="glass refract">
+    <div class="brand tb-drag" data-tauri-drag-region>
+      <div class="prism-logo" data-tauri-drag-region><i></i><i></i><i></i><b class="lg"><svg viewBox="18 18 64 64" aria-hidden="true"><rect x="25" y="25" width="21" height="21" rx="6.5" fill="#fff"/><rect x="54" y="25" width="21" height="21" rx="6.5" fill="#fff"/><rect x="25" y="54" width="21" height="21" rx="6.5" fill="#fff"/><circle cx="64.5" cy="64.5" r="11" fill="#fff"/></svg></b></div>
+      <span class="brand-name" data-tauri-drag-region>Prism Hub</span>
+      <span class="brand-sig" data-tauri-drag-region title="by 543">by 543</span>
+    </div>
+    <div id="crumbs" class="crumbs" data-tauri-drag-region></div>
+    <div class="tb-drag tb-fill" data-tauri-drag-region></div>
+    <div class="tb-actions">
+      <span class="tb-status" id="tb-status" data-tauri-drag-region></span>
+      <button class="pill-btn small" id="btn-quick" title="ค้นหาแอปและคำสั่งได้จากทุกที่"><span data-icon="search"></span><span>ค้นหาด่วน</span><kbd id="quick-kbd">Ctrl+Alt+P</kbd></button>
+      <div class="lang-switch" id="lang-switch" title="ภาษา / Language"><i></i><button data-lang="th">TH</button><button data-lang="en">EN</button></div>
+      <button class="icon-btn" id="btn-theme" title="หน้าตาโปรแกรม: สว่าง / มืด · แก้ว / คลาสสิก"><span data-icon="moon"></span></button>
+      <button class="icon-btn" id="btn-info" title="เกี่ยวกับ Prism Hub"><span data-icon="info"></span></button>
+      <div class="win-btns">
+        <button id="win-min" title="ย่อ"><span data-icon="min"></span></button>
+        <button id="win-max" title="ขยาย"><span data-icon="max"></span></button>
+        <button id="win-close" class="danger" title="ปิด (ยังทำงานอยู่ที่ถาด)"><span data-icon="x"></span></button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ───────────── dock ───────────── -->
+  <nav id="dock-wrap"><div id="dock" class="glass refract">
+    <button class="dock-btn active" data-view="apps"><span data-icon="apps"></span><em>แอปทั้งหมด (1)</em></button>
+    <button class="dock-btn" data-view="updates"><span data-icon="download"></span><em>อัปเดต (2)</em><b class="dock-badge" id="dock-upd"></b></button>
+    <button class="dock-btn" data-view="disk"><span data-icon="drive"></span><em>พื้นที่ดิสก์ (3)</em></button>
+    <button class="dock-btn" data-view="stats"><span data-icon="chart"></span><em>สถิติการใช้ (4)</em></button>
+    <button class="dock-btn" data-view="care"><span data-icon="shield"></span><em>ดูแลเครื่อง (5)</em><b class="dock-badge warn" id="dock-care"></b></button>
+    <i class="dock-sep"></i>
+    <button class="dock-btn" data-view="settings"><span data-icon="sliders"></span><em>ตั้งค่า (6)</em></button>
+    <button class="dock-btn" data-view="keys"><span data-icon="keyboard"></span><em>คีย์ลัด (F1)</em></button>
+  </div></nav>
+
+  <main id="stage">
+    <!-- ───────────── apps ───────────── -->
+    <section id="view-apps" class="view scroll-view active"><div class="page">
+      <div class="page-head"><div><h2>แอป Prism ทั้งหมด</h2><p class="muted" id="apps-sub">กำลังค้นหาแอปในเครื่อง…</p></div>
+        <div class="head-tools">
+          <label class="field"><span data-icon="search"></span><input id="app-search" type="text" placeholder="ค้นหาแอป (Ctrl+F)" spellcheck="false"></label>
+          <label class="field sel" title="เรียงตาม"><span data-icon="sliders"></span><select id="app-sort"><option value="suite">เรียงแบบชุด Prism</option><option value="name">ชื่อ A–Z</option><option value="used">ใช้บ่อยสุด</option><option value="recent">เปิดล่าสุด</option></select></label>
+        </div></div>
+      <div class="chip-row" id="app-filters">
+        <button class="chip on" data-f="all"><span>ทั้งหมด</span><b></b></button>
+        <button class="chip" data-f="installed"><span>ติดตั้งแล้ว</span><b></b></button>
+        <button class="chip" data-f="update"><span>มีอัปเดต</span><b></b></button>
+        <button class="chip" data-f="open"><span>เปิดอยู่</span><b></b></button>
+        <button class="chip" data-f="missing"><span>ยังไม่ติดตั้ง</span><b></b></button>
+      </div>
+      <div class="app-grid" id="app-grid"></div>
+    </div></section>
+
+    <!-- ───────────── updates ───────────── -->
+    <section id="view-updates" class="view scroll-view"><div class="page">
+      <div class="page-head"><div><h2>อัปเดต</h2><p class="muted" id="upd-sub">ถามเวอร์ชันล่าสุดจาก GitHub</p></div>
+        <div class="head-tools">
+          <button class="pill-btn" id="btn-check"><span data-icon="refresh"></span><span>ตรวจตอนนี้</span><kbd>F5</kbd></button>
+          <button class="pill-btn primary" id="btn-update-all"><span data-icon="download"></span><span>อัปเดตทั้งหมด</span></button>
+        </div></div>
+      <div class="rows upd-list" id="upd-list"></div>
+      <h3 class="section-label">ประวัติทุกเวอร์ชัน</h3>
+      <div class="chip-row" id="hist-apps"></div>
+      <div class="hist" id="hist"></div>
+    </div></section>
+
+    <!-- ───────────── disk ───────────── -->
+    <section id="view-disk" class="view scroll-view"><div class="page">
+      <div class="page-head"><div><h2>พื้นที่ดิสก์</h2><p class="muted">แต่ละแอปใช้พื้นที่เท่าไร — ตัวโปรแกรม โมเดล AI ข้อมูล และแคชที่ล้างได้</p></div>
+        <div class="head-tools"><button class="pill-btn" id="btn-disk"><span data-icon="refresh"></span><span>วัดใหม่</span></button></div></div>
+      <div class="grid g-4" id="disk-cards"></div>
+      <div class="card glass disk-legend" id="disk-legend"></div>
+      <div class="rows disk-list" id="disk-list"></div>
+    </div></section>
+
+    <!-- ───────────── stats ───────────── -->
+    <section id="view-stats" class="view scroll-view"><div class="page">
+      <div class="page-head"><div><h2>สถิติการใช้</h2><p class="muted">นับเวลาที่แอปอยู่หน้าสุดและมีคนใช้เครื่องอยู่ — เก็บไว้ในเครื่องนี้เท่านั้น</p></div>
+        <div class="head-tools"><div class="tabs" id="stat-range"><button class="tab active" data-r="7">7 วัน</button><button class="tab" data-r="30">30 วัน</button><button class="tab" data-r="365">1 ปี</button></div></div></div>
+      <div class="grid g-4" id="stat-cards"></div>
+      <div class="card glass"><h3><span data-icon="chart"></span>ทุกวันที่ผ่านมา<small id="heat-sum"></small></h3><div class="heat" id="heat"></div><div class="heat-legend" id="heat-legend"></div></div>
+      <div class="grid g-2">
+        <div class="card glass"><h3><span data-icon="clock"></span>เวลาที่ใช้แต่ละแอป</h3><div class="rows" id="stat-apps"></div></div>
+        <div class="card glass"><h3><span data-icon="sun"></span>ช่วงที่ใช้บ่อย</h3><div class="week" id="stat-week"></div><p class="muted small" id="stat-note"></p></div>
+      </div>
+    </div></section>
+
+    <!-- ───────────── care ───────────── -->
+    <section id="view-care" class="view scroll-view"><div class="page">
+      <div class="page-head"><div><h2>ดูแลเครื่อง</h2><p class="muted">ตรวจว่าทุกแอปพร้อมใช้ · เปิดพร้อม Windows · สำรองการตั้งค่า</p></div>
+        <div class="head-tools"><button class="pill-btn" id="btn-health"><span data-icon="shield"></span><span>ตรวจอีกครั้ง</span></button><button class="pill-btn primary" id="btn-fixall"><span data-icon="wand"></span><span>ซ่อมทั้งหมด</span></button></div></div>
+      <div class="card glass"><h3><span data-icon="shield"></span>ตรวจสุขภาพ<small id="health-sum"></small></h3><div class="rows" id="health"></div></div>
+      <div class="grid g-2">
+        <div class="card glass"><h3><span data-icon="power"></span>เปิดพร้อม Windows</h3><div class="rows" id="startup"></div></div>
+        <div class="card glass"><h3><span data-icon="box"></span>สำรอง / กู้คืนการตั้งค่า</h3>
+          <p class="muted small">รวมการตั้งค่าของทุกแอปไว้ในไฟล์ .zip ไฟล์เดียว — ใช้ย้ายเครื่องหรือหลังติดตั้งใหม่ (ไม่รวมตัวโปรแกรม โมเดล AI และแคช)</p>
+          <div class="bk-apps" id="bk-apps"></div>
+          <div class="bk-btns"><button class="pill-btn primary" id="btn-backup"><span data-icon="download"></span><span>สำรองการตั้งค่า</span></button><button class="pill-btn" id="btn-restore"><span data-icon="undo"></span><span>กู้คืนจากไฟล์…</span></button><button class="pill-btn" id="btn-bkdir" title="ไฟล์สำรองอัตโนมัติก่อนกู้คืน"><span data-icon="folder"></span></button></div>
+          <div class="bk-out" id="bk-out"></div>
+        </div>
+      </div>
+    </div></section>
+
+    <!-- ───────────── settings ───────────── -->
+    <section id="view-settings" class="view scroll-view"><div class="page">
+      <div class="page-head"><div><h2>ตั้งค่า Prism Hub</h2><p class="muted">ทุกอย่างทำงานในเครื่อง — ออกเน็ตแค่ถาม GitHub ว่ามีเวอร์ชันใหม่ไหม</p></div></div>
+      <div class="grid g-2" id="settings"></div>
+    </div></section>
+
+    <!-- ───────────── shortcuts ───────────── -->
+    <section id="view-keys" class="view scroll-view"><div class="page">
+      <div class="page-head"><div><h2>คีย์ลัด</h2><p class="muted">ใช้ Prism Hub ได้โดยไม่ต้องจับเมาส์</p></div></div>
+      <div class="grid g-2" id="keys"></div>
+    </div></section>
+  </main>
+
+  <!-- ───────────── app details ───────────── -->
+  <aside id="insp-wrap"><div id="inspector" class="glass">
+    <div class="insp-head" id="insp-handle">
+      <span class="insp-title">รายละเอียดแอป</span>
+      <button class="icon-btn" id="insp-close" title="ปิด (Esc)"><span data-icon="x"></span></button>
+    </div>
+    <div id="insp-body"></div>
+  </div></aside>
+</div>
+
+<div id="tooltip" class="glass tip hidden"></div>
+<div id="ctx" class="glass ctx hidden"></div>
+<div id="theme-pop" class="glass ctx theme-pop hidden">
+  <div class="ctx-head">ธีม</div>
+  <div class="seg"><button data-mode="light"><span data-icon="day"></span><span>สว่าง</span></button><button data-mode="dark"><span data-icon="moon"></span><span>มืด</span></button></div>
+  <div class="ctx-head">สไตล์</div>
+  <div class="seg"><button data-look="glass"><span data-icon="sparkle"></span><span>แก้ว</span></button><button data-look="classic"><span data-icon="plain"></span><span>คลาสสิก</span></button></div>
+  <p class="theme-note">คลาสสิก: พื้นเรียบ ไม่มีแสงหักเหหรือแอนิเมชัน ใช้เครื่องน้อยกว่า</p>
+</div>
+<div id="toasts"></div>
+<div id="modal" class="overlay hidden"></div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
