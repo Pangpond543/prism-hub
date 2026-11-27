@@ -72,6 +72,13 @@
       "exe": "prism-shot.exe", "dev": "prism-shot/app/bin/prism-shot.exe",
       "tauri": "com.prism.shot", "portable": "zip", "guide": "shot.html", "needs": ["webview2"],
       "kw": "แคป จับภาพ หน้าจอ รูป อ่าน ตัวหนังสือ แปล ภาพ screenshot capture screen ocr translate snip"
+    },
+    {
+      "key": "study", "name": "Prism Study", "repo": "",
+      "th": "ทวนวิชา DATA และอิเล็กทรอนิกส์ดิจิทัล เป็นภาษาไทย พร้อมแล็บและข้อสอบจำลอง", "en": "Review Data Communications and digital electronics in Thai, with labs and mock exams",
+      "exe": "prism-study.exe", "dev": "prism-study/app/bin/prism-study.exe",
+      "tauri": "com.prism.study", "portable": "zip", "needs": ["webview2"],
+      "kw": "เรียน ทวน สอบ วิชา เครือข่าย อิเล็ก ดิจิทัล เกต ซับเน็ต study exam network data electronics digital logic subnet"
     }
   ]
 }

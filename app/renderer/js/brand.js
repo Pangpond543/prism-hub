@@ -99,5 +99,15 @@ export const BRAND = {
    "#B9F3A6"
   ],
   "glyph": "<path d=\"M26 40 V32 Q26 26 32 26 H40 M60 26 H68 Q74 26 74 32 V40 M74 60 V68 Q74 74 68 74 H60 M40 74 H32 Q26 74 26 68 V60\" fill=\"none\" stroke=\"#fff\" stroke-width=\"6.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M50 35 Q52 48 65 50 Q52 52 50 65 Q48 52 35 50 Q48 48 50 35 Z\" fill=\"#fff\"/>"
+ },
+ "study": {
+  "name": "Prism Study",
+  "c": [
+   "#4C6A06",
+   "#8DC21F",
+   "#DDF59A",
+   "#FFD66B"
+  ],
+  "glyph": "<path d=\"M50 38 C42 32 31 31 21 33 V73 C31 71 42 72 50 78 C58 72 69 71 79 73 V33 C69 31 58 32 50 38 Z\" fill=\"#fff\"/><path d=\"M50 41 V74\" stroke=\"var(--g-deep)\" stroke-width=\"3.6\" stroke-linecap=\"round\"/><path d=\"M28 46 Q36 44.5 43 47 M28 55 Q36 53.5 43 56 M57 47 Q64 44.5 72 46 M57 56 Q64 53.5 72 55\" fill=\"none\" stroke=\"var(--g-deep)\" stroke-width=\"3\" stroke-linecap=\"round\" opacity=\".55\"/><path d=\"M50 12 Q51.7 20.3 59 22 Q51.7 23.7 50 32 Q48.3 23.7 41 22 Q48.3 20.3 50 12 Z\" fill=\"#fff\"/>"
  }
 };
