@@ -14,7 +14,7 @@ use windows::Win32::System::Registry::HKEY_CURRENT_USER;
 pub type Emit = Arc<dyn Fn(Value) + Send + Sync>;
 struct Ctl { cancel: Arc<AtomicBool>, pid: Arc<AtomicU32> }
 static JOBS: Mutex<Option<HashMap<String, Ctl>>> = Mutex::new(None);
-fn jobs<R>(f: impl FnOnce(&mut HashMap<String, Ctl>) -> R) -> R { let mut g = JOBS.lock().unwrap(); f(g.get_or_insert_with(HashMap::new)) }
+fn jobs<R>(f: impl FnOnce(&mut HashMap<String, Ctl>) -> R) -> R { let mut g = JOBS.lock().unwrap_or_else(|e| e.into_inner()); f(g.get_or_insert_with(HashMap::new)) }
 pub fn busy() -> Vec<String> { jobs(|j| j.keys().cloned().collect()) }
 
 pub fn cancel(key: &str) -> bool {
@@ -41,12 +41,15 @@ pub fn start(key: &str, op: &str, opts: Value, emit: Emit) -> Value {
     if !pids.is_empty() && opts["close"] != true { return json!({ "ok": false, "reason": "running" }); }
     let ctl = Ctl { cancel: Arc::new(AtomicBool::new(false)), pid: Arc::new(AtomicU32::new(0)) };
     let (cancel, pid) = (ctl.cancel.clone(), ctl.pid.clone());
-    jobs(|j| { j.insert(key.to_string(), ctl); });
+    // check + register in one step: two quick clicks must not start two jobs on the same app
+    if !jobs(|j| { if j.contains_key(key) { false } else { j.insert(key.to_string(), ctl); true } }) { return json!({ "ok": false, "reason": "busy" }); }
     let (key, op) = (key.to_string(), op.to_string());
     std::thread::spawn(move || {
         let say = |step: &str, f: f64| emit(json!({ "key": key, "op": op, "step": step, "f": f }));
         let job = Job { a, inst: if op == "install" { None } else { inst }, cancel, pid, say: &say };
-        let r = match op.as_str() { "uninstall" => job.uninstall(opts["data"] == true), _ => job.install(&op) };
+        // a panic inside a job must not leave the app "busy" for ever with a spinner that never stops
+        let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| match op.as_str() { "uninstall" => job.uninstall(opts["data"] == true), _ => job.install(&op) }))
+            .unwrap_or_else(|_| no("crash"));
         jobs(|j| { j.remove(&key); });
         crate::log(&format!("JOB {op} {key} → {r}"));
         let mut done = r.clone();
@@ -80,6 +83,13 @@ impl Job<'_> {
         let _ = std::fs::create_dir_all(&dir);
         let file = dir.join(safe(name));
         let _ = std::fs::remove_file(&file);
+        // a full disk makes curl stop half-way, which looked like "no internet": check first
+        // (download + unpacked copy + the program folder ≈ 3× the file)
+        if size > 0 {
+            let free_dl = sys::disk_space(&dir).0;
+            let free_dst = sys::disk_space(&self.target_dir()).0;
+            if (free_dl > 0 && free_dl < size.saturating_mul(2) + 100_000_000) || (free_dst > 0 && free_dst < size.saturating_mul(3) + 100_000_000) { return Err("disk"); }
+        }
         (self.say)("download", 0.0);
         let mut c = sys::hidden_cmd(&sys::sys32("curl.exe"));
         c.args(["-sL", "--fail", "--proto", "=https", "--proto-redir", "=https", "--max-time", "1800", "--retry", "2", "-A", "prism-hub", "-o"]).arg(&file).arg(url);
@@ -100,7 +110,11 @@ impl Job<'_> {
         if status.is_none() { let _ = std::fs::remove_file(&file); return Err("cancel"); }
         let ok = status.map_or(false, |s| s.success());
         let len = std::fs::metadata(&file).map(|m| m.len()).unwrap_or(0);
-        if !ok || len < 50_000 || (size > 0 && len != size) { let _ = std::fs::remove_file(&file); return Err("network"); }
+        if !ok || len < 50_000 || (size > 0 && len != size) {
+            let _ = std::fs::remove_file(&file);
+            // curl exit 23 = could not write the file (disk full)
+            return Err(if status.and_then(|s| s.code()) == Some(23) { "disk" } else { "network" });
+        }
         // the file must really be what it says: a Windows program ("MZ") or a zip ("PK")
         let mut head = [0u8; 2];
         let _ = std::fs::File::open(&file).and_then(|mut f| std::io::Read::read_exact(&mut f, &mut head));

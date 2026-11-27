@@ -157,6 +157,10 @@ static CHECKING: AtomicBool = AtomicBool::new(false);
 fn check_all(force: bool, from_timer: bool) {
     if CHECKING.swap(true, Ordering::SeqCst) { return; }
     std::thread::spawn(move || {
+        // whatever happens in this thread (even a panic), later checks must still run
+        struct Done;
+        impl Drop for Done { fn drop(&mut self) { CHECKING.store(false, Ordering::SeqCst); } }
+        let _done = Done;
         let hs: Vec<_> = apps::all().iter().filter(|a| !a.repo.is_empty()).map(|a| std::thread::spawn(move || { let r = rel_state(a, force); emit("hub:rel", r.clone()); r })).collect();
         let res: Vec<Value> = hs.into_iter().filter_map(|h| h.join().ok()).collect();
         CHECKING.store(false, Ordering::SeqCst);

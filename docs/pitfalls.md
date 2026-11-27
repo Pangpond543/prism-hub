@@ -17,3 +17,10 @@
 - Player + Studio share `prism-media\app`: count that folder once in disk totals.
 - My shell runs inside the MSIX container: Hub's settings / log that I read are the virtual copy; the user's first start
   begins with defaults (light glass, hotkey chosen on their PC).
+- **Damaged JSON of the right syntax but wrong shape** (`"manual": []`, a day = 5) makes serde_json's `v[k] = …` PANIC (IndexMut on
+  a non-object). A panic while a `Mutex` is held poisons it → `lock().unwrap()` panics on every later call. Validate shapes when
+  loading, use `lock().unwrap_or_else(|e| e.into_inner())`, and reset "running" flags with a drop guard. (2026-11-27)
+- **Temp file names must be unique per call**, not derived from the input: the GitHub checks run side by side and repo names of the
+  same length collided.
+- **Test runner must not kill the user's Hub**: `run.sh` runs a copy in `PrismHubBuild\testbin` and stops only that path.
+- **Reopening the user's Hub from my shell** runs it inside the MSIX container (private AppData) → start it with `explorer.exe <exe>`.

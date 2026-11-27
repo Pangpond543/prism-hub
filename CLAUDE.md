@@ -39,7 +39,7 @@ cargo with WinLibs + GNU Rust, target `%USERPROFILE%\PrismHubBuild\target`, kill
   shared shell files copied from Prism Code (`core.js`, `i18n.js` — also translates placeholders — `icons.js`, `bg.js`, `md.js`).
 
 ## Testing (never on the user's real apps — LESSONS #10)
-`%USERPROFILE%\PrismHubBuild\test\run.sh "<acts>" [ENV=…]` starts the built exe with `PRISM_HUB_SANDBOX` =
+`%USERPROFILE%\PrismHubBuild\test\run.sh "<acts>" [ENV=…]` copies the built exe to `PrismHubBuild\testbin` and starts THAT copy (`PRISM_MULTI=1`; only it is ever stopped) with `PRISM_HUB_SANDBOX` =
 `%USERPROFILE%\PrismHubBuild\sandbox`: installs, shortcuts, Run key, the apps' AppData and Hub's own data all go there,
 the uninstall registry is not read, Setup installers are never run (portable only), and "Recycle Bin" deletes inside
 the sandbox directly. `shot.sh <name> [window title]` = screenshot of that Hub window only (PrintWindow).

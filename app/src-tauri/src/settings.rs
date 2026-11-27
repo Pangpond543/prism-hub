@@ -18,25 +18,35 @@ pub fn defaults() -> Value {
     })
 }
 pub fn get() -> Value {
-    let mut g = S.lock().unwrap();
+    let mut g = S.lock().unwrap_or_else(|e| e.into_inner());
     if g.is_none() {
         let mut v = defaults();
         if let Some(saved) = std::fs::read_to_string(file()).ok().and_then(|s| serde_json::from_str::<Value>(&s).ok()) {
-            if let (Some(o), Some(s)) = (v.as_object_mut(), saved.as_object()) { for (k, x) in s { o.insert(k.clone(), x.clone()); } }
+            // a value of the wrong kind (hand-edited / damaged file, e.g. "manual": []) keeps the default — writing
+            // s["manual"][key] into a non-object would crash the thread that does it
+            if let (Some(o), Some(s)) = (v.as_object_mut(), saved.as_object()) {
+                for (k, x) in s {
+                    let same_kind = match o.get(k) { None => true, Some(d) => std::mem::discriminant(d) == std::mem::discriminant(x) || (d.is_number() && x.is_number()) };
+                    if same_kind { o.insert(k.clone(), x.clone()); } else { crate::log(&format!("settings: {k} has the wrong type — default kept")); }
+                }
+            }
         }
         *g = Some(v);
     }
     g.clone().unwrap()
 }
 pub fn save(v: &Value) {
-    *S.lock().unwrap() = Some(v.clone());
+    *S.lock().unwrap_or_else(|e| e.into_inner()) = Some(v.clone());
     let tmp = file().with_extension("tmp");
     if std::fs::write(&tmp, serde_json::to_string_pretty(v).unwrap_or_default()).is_ok() { let _ = std::fs::rename(&tmp, file()); }
 }
 /// Merge a partial object from the page.
 pub fn merge(part: &Value) -> Value {
     let mut v = get();
-    if let (Some(o), Some(p)) = (v.as_object_mut(), part.as_object()) { for (k, x) in p { o.insert(k.clone(), x.clone()); } }
+    if let (Some(o), Some(p)) = (v.as_object_mut(), part.as_object()) {
+        // the page never sends "manual" / "notified" maps of another kind; keep them objects whatever arrives
+        for (k, x) in p { if (k == "manual" || k == "notified") && !x.is_object() { continue; } o.insert(k.clone(), x.clone()); }
+    }
     save(&v);
     v
 }

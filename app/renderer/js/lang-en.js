@@ -30,6 +30,8 @@ export const EN = {
   "ไฟล์ที่เลือกไม่ใช่โปรแกรมของแอปนี้": "The chosen file is not this app's program", "ไฟล์นี้ไม่ใช่ไฟล์สำรองของ Prism": "This file is not a Prism backup",
   "สร้างไฟล์ .zip ไม่สำเร็จ": "Could not create the .zip file", "สำรองการตั้งค่าปัจจุบันก่อนกู้คืนไม่สำเร็จ — ไม่ได้กู้คืน": "Could not save the current settings first — nothing was restored",
   "เขียนไฟล์ไม่ได้": "Cannot write the file", "เกิดข้อผิดพลาด": "Something went wrong",
+  "ที่ในดิสก์ไม่พอ — ลบไฟล์ที่ไม่ใช้ (ดูได้ใน Prism Size) แล้วลองใหม่": "Not enough disk space — remove files you don't need (Prism Size shows them) and try again",
+  "เกิดข้อผิดพลาดระหว่างทำงาน — ลองใหม่ หรือเลือก \"ซ่อม\"": "Something went wrong during the job — try again, or choose \"Repair\"",
 
   // about
   "เวอร์ชัน": "Version", "{} แอปในรายการ": "{} apps listed", "ผู้พัฒนา": "Author", "โมเดล AI ที่สร้าง": "Built with AI model",

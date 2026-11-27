@@ -10,7 +10,7 @@ static CACHE: Mutex<Option<HashMap<String, Value>>> = Mutex::new(None);
 fn file() -> std::path::PathBuf { crate::sys::hub_data().join("gh-cache.json") }
 fn now() -> u64 { std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0) }
 fn with_cache<R>(f: impl FnOnce(&mut HashMap<String, Value>) -> R) -> R {
-    let mut g = CACHE.lock().unwrap();
+    let mut g = CACHE.lock().unwrap_or_else(|e| e.into_inner());
     if g.is_none() {
         *g = Some(std::fs::read_to_string(file()).ok().and_then(|s| serde_json::from_str::<HashMap<String, Value>>(&s).ok()).unwrap_or_default());
     }
@@ -25,7 +25,9 @@ fn persist() {
 /// Raw GET through Windows' curl.exe → (status, headers, body). status 0 = no network.
 fn get(url: &str, etag: Option<&str>) -> (u32, String, String) {
     if !crate::update::allowed(url) || sys::flag("PRISM_HUB_OFFLINE") { return (0, String::new(), String::new()); }
-    let hdr = std::env::temp_dir().join(format!("prism-hub-h-{}-{}.txt", std::process::id(), url.len() ^ (now() as usize & 0xffff)));
+    // one file per request: the checks run side by side, and prism-cam / prism-rec (same length) used to share a name
+    static N: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    let hdr = std::env::temp_dir().join(format!("prism-hub-h-{}-{}.txt", std::process::id(), N.fetch_add(1, std::sync::atomic::Ordering::SeqCst)));
     let mut c = sys::hidden_cmd(&sys::sys32("curl.exe"));
     c.args(["-sL", "--proto", "=https", "--proto-redir", "=https", "--max-time", "20", "-A", "prism-hub", "-H", "Accept: application/vnd.github+json", "-D"]).arg(&hdr);
     if let Some(e) = etag { c.args(["-H", &format!("If-None-Match: {e}")]); }
